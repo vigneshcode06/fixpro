@@ -155,8 +155,12 @@ function RegisterForm({ onSubmit, isLoading }: { onSubmit: (data: any) => void, 
       building: "",
       area: "",
       district: "",
+      specialization: "",
+      bio: "",
     }
   });
+
+  const selectedRole = form.watch("role");
 
   return (
     <Form {...form}>
@@ -248,6 +252,56 @@ function RegisterForm({ onSubmit, isLoading }: { onSubmit: (data: any) => void, 
           <FormField control={form.control} name="area" render={({ field }) => (
             <FormItem><FormLabel>Area</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
           )} />
+
+          {selectedRole === "worker" && (
+            <>
+              <div className="col-span-2 my-2 flex items-center gap-2">
+                <Separator className="flex-1" />
+                <span className="text-xs text-muted-foreground uppercase font-bold">Specialization</span>
+                <Separator className="flex-1" />
+              </div>
+
+              <FormField
+                control={form.control}
+                name="specialization"
+                render={({ field }) => (
+                  <FormItem className="col-span-2">
+                    <FormLabel>What machine/system do you specialize in? (Optional)</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value || ""}>
+                      <FormControl>
+                        <SelectTrigger><SelectValue placeholder="Select or type below" /></SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem value="Hydraulic Systems">Hydraulic Systems</SelectItem>
+                        <SelectItem value="Electrical Systems">Electrical Systems</SelectItem>
+                        <SelectItem value="Mechanical Systems">Mechanical Systems</SelectItem>
+                        <SelectItem value="Pneumatic Systems">Pneumatic Systems</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="bio"
+                render={({ field }) => (
+                  <FormItem className="col-span-2">
+                    <FormLabel>Add a bio (Optional)</FormLabel>
+                    <FormControl>
+                      <textarea
+                        {...field}
+                        className="flex min-h-24 w-full rounded-sm border border-input bg-background px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                        placeholder="Tell workers about your experience and skills..."
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </>
+          )}
         </div>
 
         <Button type="submit" className="w-full btn-primary-industrial mt-4" disabled={isLoading}>

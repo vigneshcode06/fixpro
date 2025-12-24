@@ -43,6 +43,26 @@ export default function ProfilePortfolio() {
             <Stat label="Rating" value={`${user.rating || 0}/5.0`} />
             <Stat label="Joined" value={new Date(user.createdAt || "").getFullYear()} />
           </div>
+
+          {(user.specialization || user.bio) && (
+            <>
+              <Separator className="mt-8" />
+              <div className="mt-6 space-y-4">
+                {user.specialization && (
+                  <div>
+                    <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold mb-2">Specialization</p>
+                    <Badge variant="secondary" className="text-xs">{user.specialization}</Badge>
+                  </div>
+                )}
+                {user.bio && (
+                  <div>
+                    <p className="text-xs text-muted-foreground uppercase tracking-wider font-bold mb-2">About</p>
+                    <p className="text-sm leading-relaxed">{user.bio}</p>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
         </CardContent>
       </Card>
 

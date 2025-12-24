@@ -23,6 +23,8 @@ export const users = pgTable("users", {
   // Worker specific
   rating: integer("rating").default(0),
   completedMissions: integer("completed_missions").default(0),
+  specialization: text("specialization"), // Mission type they specialize in
+  bio: text("bio"), // Worker bio
   
   // Admin specific
   isBanned: boolean("is_banned").default(false),
@@ -99,7 +101,10 @@ export const messagesRelations = relations(messages, ({ one }) => ({
 }));
 
 // Schemas
-export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true, rating: true, completedMissions: true, isBanned: true, isSuspended: true });
+export const insertUserSchema = createInsertSchema(users).omit({ id: true, createdAt: true, rating: true, completedMissions: true, isBanned: true, isSuspended: true, specialization: true, bio: true }).extend({
+  specialization: z.string().optional(),
+  bio: z.string().optional(),
+});
 export const insertMissionSchema = createInsertSchema(missions).omit({ id: true, createdAt: true, companyId: true, workerId: true, status: true, city: true, pincode: true }); // City/Pincode auto-filled from user profile
 export const insertPortfolioSchema = createInsertSchema(workerPortfolios).omit({ id: true, createdAt: true, workerId: true });
 export const insertReportSchema = createInsertSchema(reports).omit({ id: true, createdAt: true, reporterId: true, status: true });

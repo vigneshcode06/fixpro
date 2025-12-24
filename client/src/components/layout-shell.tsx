@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
+import { useTheme } from "@/hooks/use-theme";
 import { 
   LayoutDashboard, 
   Briefcase, 
@@ -9,7 +10,9 @@ import {
   LogOut, 
   PlusCircle, 
   Menu,
-  X
+  X,
+  Moon,
+  Sun
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -18,6 +21,7 @@ import { useState } from "react";
 
 export function LayoutShell({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [location] = useLocation();
   const [isOpen, setIsOpen] = useState(false);
 
@@ -55,8 +59,18 @@ export function LayoutShell({ children }: { children: ReactNode }) {
         )}
       </nav>
 
-      <div className="p-4 border-t border-border/50 bg-muted/20">
-        <div className="flex items-center gap-3 mb-4">
+      <div className="p-4 border-t border-border/50 bg-muted/20 space-y-3">
+        <Button 
+          variant="outline" 
+          size="sm"
+          className="w-full justify-start"
+          onClick={toggleTheme}
+        >
+          {theme === "light" ? <Moon className="mr-2 h-4 w-4" /> : <Sun className="mr-2 h-4 w-4" />}
+          {theme === "light" ? "Dark Mode" : "Light Mode"}
+        </Button>
+        
+        <div className="flex items-center gap-3">
           <Avatar className="h-10 w-10 border-2 border-primary/20">
             <AvatarFallback className="bg-primary/10 text-primary font-bold">
               {user.fullName.substring(0, 2).toUpperCase()}
