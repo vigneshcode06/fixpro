@@ -1,45 +1,44 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, type LoginRequest, type InsertUser } from "@shared/routes";
-import { useToast } from "@/hooks/use-toast";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { api, type InsertUser } from "@shared/routes";
+import { z } from "zod";
 
-export function useAuth() {
-  const queryClient = useQueryClient();
-  const { toast } = useToast();
-
-  const { data: user, isLoading, error } = useQuery({
-    queryKey: ["/api/user"],
+export function useUser() {
+  return useQuery({
+    queryKey: [api.auth.me.path],
     queryFn: async () => {
       const res = await fetch(api.auth.me.path);
       if (res.status === 401) return null;
       if (!res.ok) throw new Error("Failed to fetch user");
-      return await res.json();
+      return api.auth.me.responses[200].parse(await res.json());
     },
     retry: false,
   });
+}
 
-  const loginMutation = useMutation({
-    mutationFn: async (credentials: LoginRequest) => {
+export function useLogin() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (credentials: z.infer<typeof api.auth.login.input>) => {
       const res = await fetch(api.auth.login.path, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(credentials),
       });
       if (!res.ok) {
-        if (res.status === 401) throw new Error("Invalid username or password");
+        if (res.status === 401) throw new Error("Invalid credentials");
         throw new Error("Login failed");
       }
-      return await res.json();
+      return api.auth.login.responses[200].parse(await res.json());
     },
-    onSuccess: (data) => {
-      queryClient.setQueryData(["/api/user"], data);
-      toast({ title: "Welcome back", description: `Logged in as ${data.fullName}` });
-    },
-    onError: (err: Error) => {
-      toast({ title: "Login failed", description: err.message, variant: "destructive" });
+    onSuccess: (user) => {
+      queryClient.setQueryData([api.auth.me.path], user);
     },
   });
+}
 
-  const registerMutation = useMutation({
+export function useRegister() {
+  const queryClient = useQueryClient();
+  return useMutation({
     mutationFn: async (data: InsertUser) => {
       const res = await fetch(api.auth.register.path, {
         method: "POST",
@@ -47,41 +46,25 @@ export function useAuth() {
         body: JSON.stringify(data),
       });
       if (!res.ok) {
-        if (res.status === 400) {
-          const err = await res.json();
-          throw new Error(err.message || "Registration failed");
-        }
-        throw new Error("Registration failed");
+        const error = await res.json();
+        throw new Error(error.message || "Registration failed");
       }
-      return await res.json();
+      return api.auth.register.responses[201].parse(await res.json());
     },
-    onSuccess: (data) => {
-      queryClient.setQueryData(["/api/user"], data);
-      toast({ title: "Account created", description: "Welcome to MissionFix" });
-    },
-    onError: (err: Error) => {
-      toast({ title: "Registration error", description: err.message, variant: "destructive" });
+    onSuccess: () => {
+      // Typically auto-login or redirect to login
     },
   });
+}
 
-  const logoutMutation = useMutation({
+export function useLogout() {
+  const queryClient = useQueryClient();
+  return useMutation({
     mutationFn: async () => {
       await fetch(api.auth.logout.path, { method: "POST" });
     },
     onSuccess: () => {
-      queryClient.setQueryData(["/api/user"], null);
-      toast({ title: "Logged out", description: "See you next time" });
+      queryClient.setQueryData([api.auth.me.path], null);
     },
   });
-
-  return {
-    user,
-    isLoading,
-    error,
-    login: loginMutation.mutate,
-    register: registerMutation.mutate,
-    logout: logoutMutation.mutate,
-    isLoggingIn: loginMutation.isPending,
-    isRegistering: registerMutation.isPending,
-  };
 }

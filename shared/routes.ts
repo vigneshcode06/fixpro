@@ -1,6 +1,6 @@
 
-import { z } from "zod";
-import { insertUserSchema, insertMissionSchema, insertPortfolioSchema, insertReportSchema, insertMessageSchema, users, missions, workerPortfolios, reports, messages } from "./schema";
+import { z } from 'zod';
+import { insertUserSchema, insertMissionSchema, insertReviewSchema, insertPortfolioSchema, insertMessageSchema, insertReportSchema, users, missions, workerReviews, portfolioItems, messages, reports } from './schema';
 
 export const errorSchemas = {
   validation: z.object({
@@ -18,8 +18,8 @@ export const errorSchemas = {
 export const api = {
   auth: {
     register: {
-      method: "POST" as const,
-      path: "/api/register",
+      method: 'POST' as const,
+      path: '/api/auth/register',
       input: insertUserSchema,
       responses: {
         201: z.custom<typeof users.$inferSelect>(),
@@ -27,138 +27,173 @@ export const api = {
       },
     },
     login: {
-      method: "POST" as const,
-      path: "/api/login",
-      input: z.object({ username: z.string(), password: z.string() }),
+      method: 'POST' as const,
+      path: '/api/auth/login',
+      input: z.object({
+        username: z.string(), // Mapping email to username for passport
+        password: z.string(),
+      }),
       responses: {
         200: z.custom<typeof users.$inferSelect>(),
         401: errorSchemas.unauthorized,
       },
     },
     logout: {
-      method: "POST" as const,
-      path: "/api/logout",
+      method: 'POST' as const,
+      path: '/api/auth/logout',
       responses: {
         200: z.void(),
       },
     },
     me: {
-      method: "GET" as const,
-      path: "/api/user",
+      method: 'GET' as const,
+      path: '/api/auth/me',
       responses: {
         200: z.custom<typeof users.$inferSelect>(),
         401: errorSchemas.unauthorized,
       },
     },
   },
-  users: {
-    list: {
-      method: "GET" as const,
-      path: "/api/users",
-      responses: {
-        200: z.array(z.custom<typeof users.$inferSelect>()),
-      },
-    },
-    update: { // For admin banning/suspending
-      method: "PATCH" as const,
-      path: "/api/users/:id",
-      input: z.object({ isBanned: z.boolean().optional(), isSuspended: z.boolean().optional() }),
-      responses: {
-        200: z.custom<typeof users.$inferSelect>(),
-      },
-    },
-  },
   missions: {
     create: {
-      method: "POST" as const,
-      path: "/api/missions",
+      method: 'POST' as const,
+      path: '/api/missions',
       input: insertMissionSchema,
       responses: {
         201: z.custom<typeof missions.$inferSelect>(),
+        400: errorSchemas.validation,
       },
     },
     list: {
-      method: "GET" as const,
-      path: "/api/missions",
-      input: z.object({ city: z.string().optional(), pincode: z.string().optional(), role: z.enum(["company", "worker", "admin"]).optional() }).optional(),
+      method: 'GET' as const,
+      path: '/api/missions',
       responses: {
         200: z.array(z.custom<typeof missions.$inferSelect>()),
       },
     },
     get: {
-      method: "GET" as const,
-      path: "/api/missions/:id",
+      method: 'GET' as const,
+      path: '/api/missions/:id',
       responses: {
         200: z.custom<typeof missions.$inferSelect>(),
         404: errorSchemas.notFound,
       },
     },
     updateStatus: {
-      method: "PATCH" as const,
-      path: "/api/missions/:id/status",
-      input: z.object({ status: z.enum(["Pending", "Accepted", "Approved", "In Progress", "Completed", "Cancelled"]) }),
+      method: 'PATCH' as const,
+      path: '/api/missions/:id/status',
+      input: z.object({ status: z.enum(["pending", "accepted", "approved", "in_progress", "completed"]) }),
       responses: {
         200: z.custom<typeof missions.$inferSelect>(),
+        404: errorSchemas.notFound,
       },
     },
-    assignWorker: {
-      method: "PATCH" as const,
-      path: "/api/missions/:id/assign",
-      input: z.object({ workerId: z.number() }),
-      responses: {
-        200: z.custom<typeof missions.$inferSelect>(),
+    assign: {
+        method: 'PATCH' as const,
+        path: '/api/missions/:id/assign',
+        input: z.object({ workerId: z.number() }),
+        responses: {
+            200: z.custom<typeof missions.$inferSelect>(),
+            404: errorSchemas.notFound
+        }
+    }
+  },
+  worker: {
+    portfolio: {
+      create: {
+        method: 'POST' as const,
+        path: '/api/worker/portfolio',
+        input: insertPortfolioSchema,
+        responses: {
+          201: z.custom<typeof portfolioItems.$inferSelect>(),
+        },
+      },
+      list: {
+        method: 'GET' as const,
+        path: '/api/worker/:id/portfolio',
+        responses: {
+          200: z.array(z.custom<typeof portfolioItems.$inferSelect>()),
+        },
+      },
+    },
+    reviews: {
+      create: {
+        method: 'POST' as const,
+        path: '/api/worker/:id/reviews',
+        input: insertReviewSchema.omit({ workerId: true }),
+        responses: {
+          201: z.custom<typeof workerReviews.$inferSelect>(),
+        },
+      },
+      list: {
+        method: 'GET' as const,
+        path: '/api/worker/:id/reviews',
+        responses: {
+          200: z.array(z.custom<typeof workerReviews.$inferSelect>()),
+        },
       },
     },
   },
-  portfolio: {
-    create: {
-      method: "POST" as const,
-      path: "/api/portfolio",
-      input: insertPortfolioSchema,
-      responses: {
-        201: z.custom<typeof workerPortfolios.$inferSelect>(),
-      },
-    },
+  users: {
     list: {
-      method: "GET" as const,
-      path: "/api/portfolio/:workerId",
+      method: 'GET' as const,
+      path: '/api/users', // For admin
       responses: {
-        200: z.array(z.custom<typeof workerPortfolios.$inferSelect>()),
+        200: z.array(z.custom<typeof users.$inferSelect>()),
       },
     },
+    toggleBan: {
+        method: 'PATCH' as const,
+        path: '/api/users/:id/ban',
+        input: z.object({ isBanned: z.boolean() }),
+        responses: {
+            200: z.custom<typeof users.$inferSelect>()
+        }
+    }
   },
   reports: {
-    create: {
-      method: "POST" as const,
-      path: "/api/reports",
-      input: insertReportSchema,
-      responses: {
-        201: z.custom<typeof reports.$inferSelect>(),
+      create: {
+          method: 'POST' as const,
+          path: '/api/reports',
+          input: insertReportSchema,
+          responses: {
+              201: z.custom<typeof reports.$inferSelect>()
+          }
       },
-    },
-    list: {
-      method: "GET" as const,
-      path: "/api/reports",
-      responses: {
-        200: z.array(z.custom<typeof reports.$inferSelect>()),
-      },
-    },
-    resolve: {
-      method: "PATCH" as const,
-      path: "/api/reports/:id/resolve",
-      input: z.object({ status: z.enum(["Resolved", "Dismissed"]) }),
-      responses: {
-        200: z.custom<typeof reports.$inferSelect>(),
-      },
-    },
+      list: {
+          method: 'GET' as const,
+          path: '/api/reports',
+          responses: {
+              200: z.array(z.custom<typeof reports.$inferSelect>())
+          }
+      }
   },
+  messages: {
+      list: {
+          method: 'GET' as const,
+          path: '/api/messages/:userId',
+          responses: {
+              200: z.array(z.custom<typeof messages.$inferSelect>())
+          }
+      },
+      send: {
+          method: 'POST' as const,
+          path: '/api/messages',
+          input: insertMessageSchema,
+          responses: {
+              201: z.custom<typeof messages.$inferSelect>()
+          }
+      }
+  }
 };
 
 export function buildUrl(path: string, params?: Record<string, string | number>): string {
   let url = path;
   if (params) {
     Object.entries(params).forEach(([key, value]) => {
-      url = url.replace(`:${key}`, String(value));
+      if (url.includes(`:${key}`)) {
+        url = url.replace(`:${key}`, String(value));
+      }
     });
   }
   return url;

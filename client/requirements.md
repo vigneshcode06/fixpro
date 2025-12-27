@@ -1,12 +1,11 @@
 ## Packages
-framer-motion | For smooth page transitions and micro-interactions
-recharts | For the admin dashboard analytics
-date-fns | For formatting dates nicely
+framer-motion | Animations for page transitions and UI elements
+recharts | Admin dashboard analytics
+date-fns | Date formatting for missions and messages
 
 ## Notes
 Tailwind Config - extend fontFamily:
 fontFamily: {
-  sans: ["var(--font-sans)"],
   display: ["var(--font-display)"],
-  mono: ["var(--font-mono)"],
+  body: ["var(--font-body)"],
 }

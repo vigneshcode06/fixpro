@@ -1,77 +1,61 @@
-@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@300;400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  /* Industrial Color Palette - Clean, Professional, Technical */
-  --font-sans: 'Inter', sans-serif;
   --font-display: 'Chakra Petch', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-body: 'Inter', sans-serif;
 
-  /* Base - Cool Greys & Whites */
+  /* Industrial Blue & Steel Gray Theme */
   --background: 210 20% 98%;
-  --foreground: 220 30% 12%;
+  --foreground: 222 47% 11%;
 
-  /* Primary - Tech Blue */
-  --primary: 215 100% 45%;
-  --primary-foreground: 0 0% 100%;
+  --primary: 215 100% 50%; /* Industrial Blue */
+  --primary-foreground: 210 40% 98%;
 
-  /* Secondary - Industrial Steel */
-  --secondary: 210 15% 90%;
-  --secondary-foreground: 220 30% 15%;
+  --secondary: 210 40% 96%;
+  --secondary-foreground: 222 47% 11%;
 
-  /* Accent - Warning Orange (Safety) */
-  --accent: 25 90% 55%;
-  --accent-foreground: 0 0% 100%;
+  --muted: 210 40% 96%;
+  --muted-foreground: 215 16% 47%;
 
-  /* Muted - Subtle text */
-  --muted: 210 15% 94%;
-  --muted-foreground: 215 10% 45%;
+  --accent: 215 100% 95%;
+  --accent-foreground: 222 47% 11%;
 
-  /* Destructive - Alert Red */
-  --destructive: 0 85% 60%;
-  --destructive-foreground: 0 0% 100%;
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 210 40% 98%;
 
-  /* Borders & Inputs */
-  --border: 215 15% 90%;
-  --input: 215 15% 90%;
-  --ring: 215 100% 45%;
+  --border: 214 32% 91%;
+  --input: 214 32% 91%;
+  --ring: 215 100% 50%;
 
-  /* Cards & Elevate */
-  --card: 0 0% 100%;
-  --card-foreground: 220 30% 12%;
-  
-  --radius: 0.25rem; /* Sharp, technical corners */
+  --radius: 0.5rem;
 }
 
 .dark {
-  /* Dark Mode - Technical Dashboard */
-  --background: 220 30% 10%;
-  --foreground: 210 20% 98%;
+  --background: 222 47% 11%;
+  --foreground: 210 40% 98%;
 
   --primary: 215 100% 50%;
-  --primary-foreground: 0 0% 100%;
+  --primary-foreground: 210 40% 98%;
 
-  --secondary: 215 20% 18%;
-  --secondary-foreground: 210 20% 98%;
+  --secondary: 217 33% 17%;
+  --secondary-foreground: 210 40% 98%;
 
-  --accent: 25 90% 55%;
-  --accent-foreground: 0 0% 100%;
+  --muted: 217 33% 17%;
+  --muted-foreground: 215 20% 65%;
 
-  --muted: 215 20% 18%;
-  --muted-foreground: 215 15% 65%;
+  --accent: 217 33% 17%;
+  --accent-foreground: 210 40% 98%;
 
-  --destructive: 0 60% 50%;
-  --destructive-foreground: 210 20% 98%;
+  --destructive: 0 62% 30%;
+  --destructive-foreground: 210 40% 98%;
 
-  --border: 215 20% 18%;
-  --input: 215 20% 18%;
+  --border: 217 33% 17%;
+  --input: 217 33% 17%;
   --ring: 215 100% 50%;
-
-  --card: 220 25% 13%;
-  --card-foreground: 210 20% 98%;
 }
 
 @layer base {
@@ -79,41 +63,30 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground antialiased font-sans;
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-body);
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
-    @apply tracking-tight uppercase font-bold;
-  }
-  .font-display {
-    font-family: var(--font-display);
-  }
-  .font-mono {
-    font-family: var(--font-mono);
+    @apply font-bold tracking-tight text-slate-900 dark:text-slate-100;
   }
 }
 
-/* Custom Utilities for Industrial Look */
-@layer utilities {
-  .industrial-card {
-    @apply bg-card border border-border shadow-sm rounded-sm relative overflow-hidden;
-  }
-  
-  .industrial-card::after {
-    content: '';
-    @apply absolute top-0 right-0 w-8 h-8 bg-gradient-to-bl from-primary/10 to-transparent pointer-events-none;
-  }
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-300 dark:bg-slate-700 rounded-full;
+}
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-slate-400 dark:bg-slate-600;
+}
 
-  .tech-border {
-    @apply border border-border relative;
-  }
-  
-  .tech-border::before {
-    content: '';
-    @apply absolute top-0 left-0 w-1 h-full bg-primary/20 hidden group-hover:block transition-colors;
-  }
-
-  .btn-primary-industrial {
-    @apply bg-primary text-primary-foreground shadow hover:bg-primary/90 font-display uppercase tracking-wider text-sm font-semibold rounded-sm transition-all active:translate-y-0.5;
-  }
+/* Card Hover Effect */
+.hover-card-effect {
+  @apply transition-all duration-300 hover:shadow-lg hover:-translate-y-1 hover:border-primary/50;
 }

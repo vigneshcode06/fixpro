@@ -1,5 +1,7 @@
 PROJECT TITLE:
-MissionFix — Machine Issue Reporting & Worker Assignment Platform (MERN)
+MissionFix — Machine Issue Reporting & Worker Assignment Platform 
+
+ok for frontend use react use postgresql or make a cloudr.json file in the file store all the data as simple json formate
 
 DESCRIPTION:
 Build a complete MERN stack web application where company users can upload a photo of a broken machine part, describe the issue, and assign workers to repair the issue. Workers can accept or reject tasks, update status, and maintain portfolios. Admin has full control of banning, unbanning, suspending, and handling reports. No Google Maps or any third-party map service should be used.
@@ -44,8 +46,6 @@ State
 Pincode
 
 Role selection (Company / Worker)
-
-Store all of this in MongoDB.
 
 3. Company User Features
 ➤ Create Mission
@@ -232,11 +232,9 @@ portfolio
 
 experience
 
-Include dark mode toggle if possible.
 
-10. Backend (Node.js + Express) Requirements
 
-JWT authentication
+10. 
 
 Role-based access control (RBAC)
 
@@ -246,43 +244,14 @@ Proper error handling
 
 Protected routes
 
-Email notification (optional)
+
 
 11. Important Rules
 ❗ Do NOT use:
+Google , Maps Mapbox ,Any 3rd-party map/location services
 
-Google Maps
+12 ;
 
-Mapbox
+use there location adders detail to give task 
+like if both are same city they can see the task  
 
-Any 3rd-party map/location services
-
-✔ Instead:
-
-Use the address fields provided by users.
-
-❗ The entire application must be MERN stack only:
-
-MongoDB
-
-Express
-
-React
-
-Node.js
-
-DELIVERABLES
-
-The Replit Agent should generate:
-✔ Complete MERN project
-✔ Backend API
-✔ Frontend UI
-✔ All CRUD features
-✔ All role-based dashboards
-✔ Image upload system
-✔ Reporting system
-✔ Messaging system
-✔ Admin controls
-✔ Worker rating & portfolio
-✔ Proper file/folder structure
-✔ Instructions to run frontend and backend

@@ -4,95 +4,102 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { LayoutShell } from "@/components/layout-shell";
-import { useAuth } from "@/hooks/use-auth";
-import { useTheme } from "@/hooks/use-theme";
+import { useUser } from "@/hooks/use-auth";
 import { Loader2 } from "lucide-react";
 
 // Pages
-import AuthPage from "@/pages/auth-page";
-import CompanyDashboard from "@/pages/company-dashboard";
-import CreateMission from "@/pages/create-mission";
-import MissionDetails from "@/pages/mission-details";
-import WorkerDashboard from "@/pages/worker-dashboard";
-import MyJobs from "@/pages/my-jobs";
-import AdminDashboard from "@/pages/admin-dashboard";
-import ProfilePortfolio from "@/pages/profile-portfolio";
+import LoginPage from "@/pages/auth/login";
+import RegisterPage from "@/pages/auth/register";
+import CompanyDashboard from "@/pages/company/dashboard";
+import CreateMissionPage from "@/pages/company/create-mission";
+import WorkerDashboard from "@/pages/worker/dashboard";
+import AdminUsersPage from "@/pages/admin/users";
 import NotFound from "@/pages/not-found";
 
-function ProtectedRoute({ component: Component, allowedRoles }: { component: any, allowedRoles?: string[] }) {
-  const { user, isLoading } = useAuth();
+// Protected Route Wrapper
+function ProtectedRoute({ 
+  component: Component, 
+  allowedRoles 
+}: { 
+  component: React.ComponentType, 
+  allowedRoles: ("company" | "worker" | "admin")[] 
+}) {
+  const { data: user, isLoading } = useUser();
 
   if (isLoading) {
-    return <div className="flex items-center justify-center min-h-screen"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+    return (
+      <div className="min-h-screen grid place-items-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
   }
 
   if (!user) {
-    return <Redirect to="/auth" />;
+    return <Redirect to="/login" />;
   }
 
-  if (allowedRoles && !allowedRoles.includes(user.role)) {
-    return <Redirect to="/" />;
+  if (!allowedRoles.includes(user.role as any)) {
+    // Redirect to their appropriate dashboard if they try to access wrong pages
+    if (user.role === "company") return <Redirect to="/company/dashboard" />;
+    if (user.role === "worker") return <Redirect to="/worker/dashboard" />;
+    if (user.role === "admin") return <Redirect to="/admin/users" />;
+    return <Redirect to="/login" />;
   }
 
   return <Component />;
 }
 
 function Router() {
-  const { user } = useAuth();
+  const { data: user, isLoading } = useUser();
+
+  if (isLoading) return null; // Or a splash screen
 
   return (
     <Switch>
-      {/* Public / Auth */}
-      <Route path="/auth" component={AuthPage} />
-      
-      {/* Role Redirector */}
+      {/* Public Routes */}
+      <Route path="/login" component={LoginPage} />
+      <Route path="/register" component={RegisterPage} />
+
+      {/* Root Redirect Logic */}
       <Route path="/">
         {user ? (
-          user.role === 'company' ? <Redirect to="/dashboard" /> :
-          user.role === 'worker' ? <Redirect to="/worker" /> :
-          <Redirect to="/admin" />
+          user.role === "company" ? <Redirect to="/company/dashboard" /> :
+          user.role === "worker" ? <Redirect to="/worker/dashboard" /> :
+          <Redirect to="/admin/users" />
         ) : (
-          <Redirect to="/auth" />
+          <Redirect to="/login" />
         )}
       </Route>
 
-      {/* Protected Routes wrapped in Shell */}
-      <Route path="/dashboard">
-        <LayoutShell><ProtectedRoute component={CompanyDashboard} allowedRoles={['company']} /></LayoutShell>
-      </Route>
-      
-      <Route path="/missions/new">
-        <LayoutShell><ProtectedRoute component={CreateMission} allowedRoles={['company']} /></LayoutShell>
-      </Route>
-      
-      <Route path="/missions/:id">
-        <LayoutShell><ProtectedRoute component={MissionDetails} /></LayoutShell>
-      </Route>
-      
-      <Route path="/worker">
-        <LayoutShell><ProtectedRoute component={WorkerDashboard} allowedRoles={['worker']} /></LayoutShell>
-      </Route>
-      
-      <Route path="/my-jobs">
-        <LayoutShell><ProtectedRoute component={MyJobs} allowedRoles={['worker']} /></LayoutShell>
-      </Route>
+      {/* Protected Routes wrapped in Layout */}
+      <LayoutShell>
+        {/* Company Routes */}
+        <Route path="/company/dashboard">
+          <ProtectedRoute component={CompanyDashboard} allowedRoles={["company"]} />
+        </Route>
+        <Route path="/company/create-mission">
+          <ProtectedRoute component={CreateMissionPage} allowedRoles={["company"]} />
+        </Route>
 
-      <Route path="/profile">
-        <LayoutShell><ProtectedRoute component={ProfilePortfolio} allowedRoles={['worker']} /></LayoutShell>
-      </Route>
+        {/* Worker Routes */}
+        <Route path="/worker/dashboard">
+          <ProtectedRoute component={WorkerDashboard} allowedRoles={["worker"]} />
+        </Route>
+        {/* Reuse worker dashboard for simplicity but with different active tab logic if needed */}
+        <Route path="/worker/my-jobs">
+          <ProtectedRoute component={WorkerDashboard} allowedRoles={["worker"]} />
+        </Route>
 
-      <Route path="/admin">
-        <LayoutShell><ProtectedRoute component={AdminDashboard} allowedRoles={['admin']} /></LayoutShell>
-      </Route>
-
-      <Route component={NotFound} />
+        {/* Admin Routes */}
+        <Route path="/admin/users">
+          <ProtectedRoute component={AdminUsersPage} allowedRoles={["admin"]} />
+        </Route>
+        
+        {/* Catch-all 404 inside layout */}
+        <Route component={NotFound} />
+      </LayoutShell>
     </Switch>
   );
-}
-
-function AppContent() {
-  useTheme(); // Initialize theme
-  return <Router />;
 }
 
 function App() {
@@ -100,7 +107,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <Toaster />
-        <AppContent />
+        <Router />
       </TooltipProvider>
     </QueryClientProvider>
   );
