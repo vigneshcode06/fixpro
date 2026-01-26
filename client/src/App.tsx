@@ -1,83 +1,198 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, Redirect } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { ThemeProvider } from "@/lib/theme-provider";
+import { AuthProvider, useAuth } from "@/lib/auth-context";
 import NotFound from "@/pages/not-found";
-import AuthPage from "@/pages/auth-page";
+import Login from "@/pages/login";
+import Signup from "@/pages/signup";
 import CompanyDashboard from "@/pages/company-dashboard";
+import WorkerDashboard from "@/pages/worker-dashboard";
 import WorkerMissions from "@/pages/worker-missions";
-import MyApplications from "@/pages/my-applications";
-import { Button } from "@/components/ui/button";
 import AdminDashboard from "@/pages/admin-dashboard";
-import SettingsPage from "@/pages/settings";
+import CreateMission from "@/pages/create-mission";
+import EditMission from "@/pages/edit-mission";
+import MissionDetails from "@/pages/mission-details";
+import Messages from "@/pages/messages";
 import WorkerProfile from "@/pages/worker-profile";
-import { useAuth } from "@/hooks/use-auth";
+import Portfolio from "@/pages/portfolio";
+import Profile from "@/pages/profile";
 import { Loader2 } from "lucide-react";
 
-import { ThemeProvider } from "@/components/theme-provider";
-
-function ProtectedRoute({ component: Component, roles }: { component: any, roles: string[] }) {
+function ProtectedRoute({ 
+  children, 
+  allowedRoles 
+}: { 
+  children: React.ReactNode; 
+  allowedRoles?: string[];
+}) {
   const { user, isLoading } = useAuth();
-
+  
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
       </div>
     );
   }
-
+  
   if (!user) {
-    return <AuthPage />;
+    return <Redirect to="/login" />;
   }
+  
+  if (allowedRoles && !allowedRoles.includes(user.role)) {
+    return <Redirect to="/" />;
+  }
+  
+  return <>{children}</>;
+}
 
-  if (!roles.includes(user.role)) {
+function PublicRoute({ children }: { children: React.ReactNode }) {
+  const { user, isLoading } = useAuth();
+  
+  if (isLoading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4 text-center">
-        <h1 className="text-4xl font-bold mb-4">403</h1>
-        <p className="text-muted-foreground mb-8">You don't have permission to access this page.</p>
-        <Button onClick={() => window.location.href = '/'}>Go Home</Button>
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
       </div>
     );
   }
+  
+  if (user) {
+    if (user.role === "admin") {
+      return <Redirect to="/admin" />;
+    } else if (user.role === "company") {
+      return <Redirect to="/company" />;
+    } else {
+      return <Redirect to="/worker" />;
+    }
+  }
+  
+  return <>{children}</>;
+}
 
-  return <Component />;
+function HomeRedirect() {
+  const { user, isLoading } = useAuth();
+  
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+  
+  if (!user) {
+    return <Redirect to="/login" />;
+  }
+  
+  if (user.role === "admin") {
+    return <Redirect to="/admin" />;
+  } else if (user.role === "company") {
+    return <Redirect to="/company" />;
+  } else {
+    return <Redirect to="/worker" />;
+  }
 }
 
 function Router() {
+  const { user } = useAuth();
   return (
     <Switch>
-      <Route path="/" component={AuthPage} />
+      <Route path="/" component={HomeRedirect} />
       
-      {/* Company Routes */}
-      <Route path="/company/dashboard">
-        <ProtectedRoute component={CompanyDashboard} roles={['company']} />
+      <Route path="/login">
+        <PublicRoute>
+          <Login />
+        </PublicRoute>
+      </Route>
+      
+      <Route path="/signup">
+        <PublicRoute>
+          <Signup />
+        </PublicRoute>
+      </Route>
+      
+      <Route path="/company">
+        <ProtectedRoute allowedRoles={["company"]}>
+          <CompanyDashboard />
+        </ProtectedRoute>
       </Route>
 
-      {/* Worker Routes */}
-      <Route path="/missions">
-        <ProtectedRoute component={WorkerMissions} roles={['worker']} />
+      <Route path="/my-missions">
+        <ProtectedRoute allowedRoles={["company", "worker"]}>
+          {user?.role === "company" ? <CompanyDashboard /> : <WorkerMissions />}
+        </ProtectedRoute>
+      </Route>
+      
+      <Route path="/company/create-mission">
+        <ProtectedRoute allowedRoles={["company"]}>
+          <CreateMission />
+        </ProtectedRoute>
       </Route>
 
-      <Route path="/my-applications">
-        <ProtectedRoute component={MyApplications} roles={['worker']} />
+      <Route path="/edit-mission/:id">
+        <ProtectedRoute allowedRoles={["company"]}>
+          <EditMission />
+        </ProtectedRoute>
       </Route>
-
-      {/* Admin Routes */}
+      
+      <Route path="/worker">
+        <ProtectedRoute allowedRoles={["worker"]}>
+          <WorkerDashboard />
+        </ProtectedRoute>
+      </Route>
+      
+      <Route path="/worker/missions">
+        <ProtectedRoute allowedRoles={["worker"]}>
+          <WorkerMissions />
+        </ProtectedRoute>
+      </Route>
+      
+      <Route path="/worker/portfolio">
+        <ProtectedRoute allowedRoles={["worker"]}>
+          <Portfolio />
+        </ProtectedRoute>
+      </Route>
+      
       <Route path="/admin">
-        <ProtectedRoute component={AdminDashboard} roles={['admin']} />
+        <ProtectedRoute allowedRoles={["admin"]}>
+          <AdminDashboard />
+        </ProtectedRoute>
       </Route>
-
-      <Route path="/settings">
-        <ProtectedRoute component={SettingsPage} roles={['company', 'worker', 'admin']} />
+      
+      <Route path="/missions/:id">
+        <ProtectedRoute>
+          <MissionDetails />
+        </ProtectedRoute>
       </Route>
-
-      <Route path="/worker/:id">
-        <ProtectedRoute component={WorkerProfile} roles={['company', 'worker', 'admin']} />
+      
+      <Route path="/messages">
+        <ProtectedRoute>
+          <Messages />
+        </ProtectedRoute>
       </Route>
-
-      {/* Shared Fallback */}
+      
+      <Route path="/messages/:userId">
+        <ProtectedRoute>
+          <Messages />
+        </ProtectedRoute>
+      </Route>
+      
+      <Route path="/worker-profile/:id">
+        <ProtectedRoute>
+          <WorkerProfile />
+        </ProtectedRoute>
+      </Route>
+      
+      <Route path="/profile">
+        <ProtectedRoute>
+          <Profile />
+        </ProtectedRoute>
+      </Route>
+      
       <Route component={NotFound} />
     </Switch>
   );
@@ -86,10 +201,12 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider>
+      <ThemeProvider defaultTheme="light" storageKey="missionfix-theme">
         <TooltipProvider>
-          <Toaster />
-          <Router />
+          <AuthProvider>
+            <Toaster />
+            <Router />
+          </AuthProvider>
         </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>

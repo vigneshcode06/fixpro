@@ -1,0 +1,289 @@
+PROJECT TITLE:
+MissionFix — Machine Issue Reporting & Worker Assignment Platform (MERN)
+
+DESCRIPTION:
+Build a complete MERN stack web application where company users can upload a photo of a broken machine part, describe the issue, and assign workers to repair the issue. Workers can accept or reject tasks, update status, and maintain portfolios. Admin has full control of banning, unbanning, suspending, and handling reports. No Google Maps or any third-party map service should be used.
+
+FULL REQUIREMENTS
+1. User Types
+
+There are 3 user roles:
+
+Company User
+
+Worker
+
+Admin
+
+Every user logs in using email + password.
+
+2. Signup Form Requirements
+
+When a user signs up, collect:
+
+Full name
+
+Email
+
+Password
+
+Phone number
+
+Exact address fields (since we cannot use Google Maps):
+
+Building/Street address
+
+Area/Locality
+
+City
+
+District
+
+State
+
+Pincode
+
+Role selection (Company / Worker)
+
+Store all of this in MongoDB.
+
+3. Company User Features
+➤ Create Mission
+
+Upload 1–5 images
+
+Title
+
+Detailed issue description
+
+Select machine type
+
+Select priority (Low / Medium / High)
+
+Auto-store the company’s address
+
+Submit
+
+➤ Mission Flow
+
+Mission goes to all workers (or filtered by city & pincode).
+
+Workers can “Accept” the mission.
+
+When a worker accepts → Company receives notification.
+
+Company can “Approve worker” or “Reject worker”.
+
+After approval worker gets assigned.
+
+➤ Track Job Progress
+
+Pending
+
+Worker accepted
+
+Worker approved
+
+Worker started
+
+Completed
+
+➤ Rate Worker After Completion
+
+Star rating (1–5)
+
+Comment
+
+This rating updates worker profile
+
+4. Worker Features
+➤ Mission List
+
+Show only missions in the same:
+
+City
+
+District
+
+Pincode
+
+➤ Worker Actions
+
+Accept or reject mission
+
+Update status (Started → Finished)
+
+➤ Worker Profile
+
+Show:
+
+Name
+
+Address
+
+Phone
+
+Ratings
+
+Review comments
+
+Completed missions count
+
+Portfolio section:
+
+Worker can upload photos of previous work
+
+Add description for each portfolio item
+
+5. Messaging System
+
+Any user can message:
+
+The worker assigned
+
+The company who created the mission
+
+Real-time messaging not required (normal message inbox/outbox is fine).
+
+6. Reporting System
+
+Every user profile must have:
+
+Report User button
+User can submit:
+
+Reason
+
+Optional evidence image
+
+Admin sees all reports and decides:
+
+Ban user
+
+Unban user
+
+Suspend user (temporary)
+
+7. Admin Panel
+
+Admin has 100% control:
+
+View all users
+
+View all missions
+
+View all reports
+
+Ban / Unban / Suspend users
+
+Delete missions
+
+Approve/remove worker portfolios
+
+Dashboard with:
+
+Total users
+
+Total workers
+
+Total missions
+
+Pending reports
+
+Completed missions
+
+8. Database (MongoDB) Structure
+
+Create collections:
+
+users
+
+missions
+
+mission_updates
+
+reports
+
+messages
+
+worker_portfolio
+
+Use Mongoose models with validation.
+
+9. Frontend Requirements (React)
+
+Clean UI
+
+Company dashboard
+
+Worker dashboard
+
+Admin dashboard
+
+Mission creation form with image preview
+
+Mission details page
+
+Worker profile page with:
+
+ratings
+
+portfolio
+
+experience
+
+Include dark mode toggle if possible.
+
+10. Backend (Node.js + Express) Requirements
+
+JWT authentication
+
+Role-based access control (RBAC)
+
+Image upload using Multer
+
+Proper error handling
+
+Protected routes
+
+Email notification (optional)
+
+11. Important Rules
+❗ Do NOT use:
+
+Google Maps
+
+Mapbox
+
+Any 3rd-party map/location services
+
+✔ Instead:
+
+Use the address fields provided by users.
+
+❗ The entire application must be MERN stack only:
+
+MongoDB
+
+Express
+
+React
+
+Node.js
+
+DELIVERABLES
+
+The Replit Agent should generate:
+✔ Complete MERN project
+✔ Backend API
+✔ Frontend UI
+✔ All CRUD features
+✔ All role-based dashboards
+✔ Fully working authentication
+✔ Image upload system
+✔ Reporting system
+✔ Messaging system
+✔ Admin controls
+✔ Worker rating & portfolio
+✔ Proper file/folder structure
+✔ Instructions to run frontend and backend

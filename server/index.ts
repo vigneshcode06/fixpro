@@ -2,6 +2,9 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { serveStatic } from "./static";
 import { createServer } from "http";
+import session from "express-session";
+import MemoryStore from "memorystore";
+import { setupWebSocket } from "./websocket";
 
 const app = express();
 const httpServer = createServer(app);
@@ -12,16 +15,37 @@ declare module "http" {
   }
 }
 
+const MemoryStoreSession = MemoryStore(session);
+
+const sessionParser = session({
+  secret: process.env.SESSION_SECRET || "missionfix-secret-key-change-in-production",
+  resave: true,
+  saveUninitialized: true,
+  rolling: true,
+  cookie: {
+    secure: false, // Set to false for local development/Docker
+    httpOnly: true,
+    sameSite: "lax",
+    maxAge: 24 * 60 * 60 * 1000,
+  },
+  store: new MemoryStoreSession({
+    checkPeriod: 86400000,
+  }),
+});
+
+app.use(sessionParser);
+
+setupWebSocket(httpServer, sessionParser);
+
 app.use(
   express.json({
-    limit: "50mb",
     verify: (req, _res, buf) => {
       req.rawBody = buf;
     },
   }),
 );
 
-app.use(express.urlencoded({ limit: "50mb", extended: false }));
+app.use(express.urlencoded({ extended: false }));
 
 export function log(message: string, source = "express") {
   const formattedTime = new Date().toLocaleTimeString("en-US", {

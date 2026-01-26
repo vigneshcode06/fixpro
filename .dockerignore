@@ -1,0 +1,8 @@
+node_modules
+dist
+.replit
+.apt
+attached_assets
+uploads
+*.log
+.env
